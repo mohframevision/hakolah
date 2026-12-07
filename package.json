@@ -16,7 +16,7 @@
     "check:icons": "node scripts/check-tag-icons.js"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0",
+    "@11ty/eleventy": "^3.1.8",
     "@eslint/js": "^10.0.1",
     "clean-css": "^5.3.3",
     "eslint": "^10.8.0",
