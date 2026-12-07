@@ -36,7 +36,17 @@
     root.style.setProperty("--page-zoom", z);
   }
   fit();
-  window.addEventListener("resize", fit);
+  // نفس أسلوب التجميع بـrequestAnimationFrame المستخدم بـmain.js: event resize
+  // يتكرر كثيراً أثناء سحب حافة النافذة، وكل استدعاء يقرأ innerWidth ويكتب
+  // style.zoom (تخطيط). تجميعه لمرة واحدة بكل إطار يبقي النتيجة مطابقة تماماً.
+  let fitRaf = 0;
+  window.addEventListener("resize", () => {
+    if (!fitRaf)
+      fitRaf = requestAnimationFrame(() => {
+        fitRaf = 0;
+        fit();
+      });
+  });
 })();
 
 (function () {

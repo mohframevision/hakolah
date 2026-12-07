@@ -99,8 +99,9 @@
     const v = B.view, nz = Math.min(3, Math.max(0.15, z));
     v.x = cx - (cx - v.x) * (nz / v.z); v.y = cy - (cy - v.y) * (nz / v.z); v.z = nz; viewChanged();
   }
-  const pageZoom = () => stage.getBoundingClientRect().width / (stage.offsetWidth || 1) || 1;   // <html> zoom on screens over 1600px
-  const local = (cx, cy) => { const r = stage.getBoundingClientRect(), pz = pageZoom(); return { x: (cx - r.left) / pz, y: (cy - r.top) / pz }; };
+  let stageRect = null;   // cached stage.getBoundingClientRect() during an active pointer gesture (pan/drag/resize/pinch): the stage box can't move mid-gesture, so this skips a forced layout read on every pointermove
+  const pageZoom = () => (stageRect || stage.getBoundingClientRect()).width / (stage.offsetWidth || 1) || 1;   // <html> zoom on screens over 1600px
+  const local = (cx, cy) => { const r = stageRect || stage.getBoundingClientRect(), pz = pageZoom(); return { x: (cx - r.left) / pz, y: (cy - r.top) / pz }; };
   const toWorld = (cx, cy) => { const l = local(cx, cy), v = B.view; return { x: (l.x - v.x) / v.z, y: (l.y - v.y) / v.z }; };
   function centerPoint() { const v = B.view; return { x: (stage.offsetWidth / 2 - v.x) / v.z, y: (stage.offsetHeight / 2 - v.y) / v.z }; }
   function fit() {
@@ -325,6 +326,7 @@
     if (e.button > 0) return;
     if (e.target.isContentEditable || e.target.closest("a, .bd-selbar, .bd-toast")) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    stageRect = stage.getBoundingClientRect();   // frozen for this whole gesture; local()/pageZoom() reuse it instead of re-measuring on every pointermove
     if (ptrs.size === 2) {     // pinch
       if (gest && (gest.kind === "resize" || (gest.kind === "drag" && gest.moved))) { commit(); render(); }
       stage.classList.remove("is-panning", "is-dragging");
@@ -412,10 +414,10 @@
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
     if (!gest) return;
-    if (gest.kind === "pinch") { if (ptrs.size < 2) { gest = null; stage.classList.remove("is-panning", "is-dragging"); } return; }
+    if (gest.kind === "pinch") { if (ptrs.size < 2) { gest = null; stageRect = null; stage.classList.remove("is-panning", "is-dragging"); } return; }
     if (ptrs.size) return;
     stage.classList.remove("is-panning", "is-dragging");
-    const g = gest; gest = null;
+    const g = gest; gest = null; stageRect = null;
     if (g.kind === "resize") { commit(); render(); return; }
     if (g.kind === "drag") {
       if (g.moved) {
@@ -440,6 +442,16 @@
   }
   stage.addEventListener("pointerup", endPointer);
   stage.addEventListener("pointercancel", endPointer);
+  // Enter/Space on .bd-check/.bd-addtask/.bd-board-open never reached tapControl() above: that's wired only to
+  // the pointerdown/pointerup gesture tracker (needed to tell a tap from the start of a drag), not a native
+  // "click" event, so a keyboard user heard "checkbox" (or the button's label) and Enter/Space did nothing.
+  // A keyboard-triggered click always has detail===0 (a real pointer/touch click has detail>=1), so this only
+  // fires for keyboard activation and never double-fires alongside the existing pointer path above.
+  stage.addEventListener("click", (e) => {
+    if (e.detail !== 0) return;
+    const ctl = e.target.closest(".bd-check, .bd-addtask, .bd-board-open"); if (!ctl) return;
+    const id = ctl.closest(".bd-item")?.dataset.id; if (id) tapControl(ctl, id);
+  });
   stage.addEventListener("dblclick", (e) => {
     const hit = document.elementFromPoint(e.clientX, e.clientY) || e.target;   // pointer capture retargets dblclick to the stage
     const it = hit.closest(".bd-item"); if (!it || hit.isContentEditable) return;
@@ -570,6 +582,7 @@
     if (!b || typeof b.id !== "string" || !b.items || typeof b.items !== "object") return null;
     const items = {};
     for (const [k, it] of Object.entries(b.items)) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") continue; // imported JSON is untrusted: a crafted key must not touch the items object's prototype
       if (!it || !TYPES.includes(it.type)) continue;
       const c = { id: k, type: it.type, x: num(it.x, 0), y: num(it.y, 0), w: Math.max(140, Math.min(900, num(it.w, 240))), color: COLORS.includes(it.color) ? it.color : "",
         col: typeof it.col === "string" ? it.col : null, order: num(it.order, 0), text: str(it.text), title: str(it.title) };
@@ -602,7 +615,7 @@
 
   // ── start ──
   window.addEventListener("pagehide", () => { if (B) putBoard(B).catch(() => {}); });
-  window.addEventListener("resize", () => drawArrows());
+  window.addEventListener("resize", () => { stageRect = null; drawArrows(); });
   (async () => {
     db = await openDb();
     if (!db) say(T.noDb);

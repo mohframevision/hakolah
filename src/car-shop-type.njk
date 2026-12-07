@@ -10,6 +10,8 @@ eleventyComputed:
   description: "دليل {{ shopType.label | safe }} السيارات في البحرين، مع فلترة حسب المنطقة."
   navActive: "car-shops"
   section: "car-shops"
+  sectionSlug: "car-shops"
+  sectionTitle: "محلات السيارات"
   typeFilter: "{{ shopType.label | safe }}"
   langSwitchUrl: "/en/car-shops/{{ shopType.slug }}.html"
 ---
@@ -17,11 +19,11 @@ eleventyComputed:
    متاح هنا — لازم كل قالب يحتاج t يعرّفه بنفسه #}
 {% set t = i18n[lang or "ar"] %}
 {% import "item-card.njk" as cards %}
-<div class="breadcrumb">
+<nav class="breadcrumb" aria-label="مسار التنقل">
   <a href="{{ '/index.html' | url }}">{{ t.nav_home }}</a> /
   <a href="{{ '/car-shops.html' | url }}">محلات السيارات</a> /
   {{ shopType.label }}
-</div>
+</nav>
 <section class="page-header">
   <h1><span aria-hidden="true">{{ shopType.icon }}</span> {{ shopType.label }}</h1>
   <p class="type-tip">💡 {{ shopType.tip }}</p>

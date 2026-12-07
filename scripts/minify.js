@@ -1,8 +1,14 @@
 /*
   خطوة بعد البناء: تصغير مخرجات _site (CSS/JS/HTML) وضغط صور لوحة التحكم
-  المرفوعة (src/assets/uploads) لتقليل حجم التحميل. يعمل على مخرجات البناء
-  فقط — لا يغيّر أي ملف مصدر تحت src/ (الصورة الأصلية تبقى بالمستودع كما
-  رفعها المستخدم)، والتصغير/الضغط يصير مرة وحدة أثناء npm run build.
+  المرفوعة (src/assets/uploads) وصور الأدلة (src/assets/guides) وصور منيو
+  العرض التجريبي (src/assets/menu-demo) لتقليل حجم التحميل. يعمل على مخرجات
+  البناء فقط — لا يغيّر أي ملف مصدر تحت src/ (الصورة الأصلية تبقى بالمستودع
+  كما رفعها المستخدم)، والتصغير/الضغط يصير مرة وحدة أثناء npm run build.
+  (2026-11-18: وسّعنا النطاق من uploads فقط إلى guides/menu-demo أيضاً —
+  كانت صورهما تُنشر بلا أي ضغط، 24% توفير بالقياس، بلا أي قيد ترخيص يمنع
+  إعادة الترميز: صور guides ملك الموقع "AI illustration · Hakolah"، وصور
+  menu-demo من Unsplash برخصتها المجانية التي تسمح بالتعديل — انظر
+  src/assets/menu-demo/SOURCES.txt.)
 */
 const fs = require("fs");
 const path = require("path");
@@ -12,9 +18,12 @@ const { minify: minifyHtml } = require("html-minifier-terser");
 const sharp = require("sharp");
 
 const SITE_DIR = path.join(__dirname, "..", "_site");
-const UPLOADS_DIR = path.join(SITE_DIR, "assets", "uploads");
+const COMPRESSED_IMAGE_DIRS = ["uploads", "guides", "menu-demo"].map((d) =>
+  path.join(SITE_DIR, "assets", d)
+);
 const IMAGE_MAX_WIDTH = 1600;
-const PHOTO_COPYRIGHT = "Copyright Mohamed - CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - hakolah.com";
+const PHOTO_COPYRIGHT =
+  "Copyright Mohamed - CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - hakolah.com";
 const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
 function walk(dir) {
@@ -49,7 +58,11 @@ async function addImgDims(html) {
       imgDimsCache.set(src, dims);
     }
     const d = imgDimsCache.get(src);
-    if (d) html = html.replace(tag, tag.replace(/^<img\b/, `<img width="${d.width}" height="${d.height}"`));
+    if (d)
+      html = html.replace(
+        tag,
+        tag.replace(/^<img\b/, `<img width="${d.width}" height="${d.height}"`)
+      );
   }
   return html;
 }
@@ -64,8 +77,20 @@ async function run() {
   // (بعد القيم الافتراضية) بلا ملف ثانٍ يؤخّر رسم كل صفحة
   const themeCss = path.join(SITE_DIR, "theme.css");
   if (fs.existsSync(themeCss)) {
-    fs.appendFileSync(path.join(SITE_DIR, "css", "style.css"), "\n" + fs.readFileSync(themeCss, "utf8"));
-    fs.rmSync(themeCss);
+    fs.appendFileSync(
+      path.join(SITE_DIR, "css", "style.css"),
+      "\n" + fs.readFileSync(themeCss, "utf8")
+    );
+    try {
+      fs.rmSync(themeCss);
+    } catch (err) {
+      // بعض بيئات الملفات الشبكية (مثل مجلد متصل بجلسة سحابية) ترفض unlink حتى
+      // على ملف أُنشئ للتو بنفس العملية — المحتوى أُلحق أعلاه فعلاً، فهذا الملف
+      // الزائد لا يؤثر على الموقع المنشور (ليس جزءاً من أي صفحة)؛ نتجاهل فقط فشل حذفه
+      console.warn(
+        `تنبيه: تعذّر حذف ${themeCss} (${err.code || err.message}) — المحتوى أُلحق بـstyle.css، لا أثر على الموقع`
+      );
+    }
   }
 
   let cssCount = 0;
@@ -78,7 +103,7 @@ async function run() {
   for (const file of walk(SITE_DIR)) {
     const ext = path.extname(file).toLowerCase();
 
-    if (file.startsWith(UPLOADS_DIR) && IMAGE_EXTENSIONS.has(ext)) {
+    if (COMPRESSED_IMAGE_DIRS.some((d) => file.startsWith(d)) && IMAGE_EXTENSIONS.has(ext)) {
       const before = fs.readFileSync(file);
       let pipeline = sharp(before)
         .rotate()

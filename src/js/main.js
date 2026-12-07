@@ -675,7 +675,21 @@ function initHeaderScroll() {
   const setHeaderHeight = () =>
     document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
   setHeaderHeight();
-  window.addEventListener("resize", setHeaderHeight, { passive: true });
+  // مجمَّع بـrequestAnimationFrame: حدث resize قد يتكرر عشرات المرات أثناء سحب
+  // حافة النافذة، وكل استدعاء يقرأ offsetHeight (يفرض إعادة تخطيط) — تجميعه
+  // لمرة واحدة بكل إطار يبقي القيمة النهائية مطابقة تماماً بدون القراءات الزائدة
+  let headerHeightRaf = 0;
+  window.addEventListener(
+    "resize",
+    () => {
+      if (!headerHeightRaf)
+        headerHeightRaf = requestAnimationFrame(() => {
+          headerHeightRaf = 0;
+          setHeaderHeight();
+        });
+    },
+    { passive: true }
+  );
 
   /* القائمة تنزلق أفقياً لو فاضت، لكن الانزلاق بلا إشارة يبان "قصّاً" —
      وهذا اللي صار لما وصلت الأقسام لعشرة. نعلّمها لتتلاشى أطرافها فيفهم
@@ -685,7 +699,19 @@ function initHeaderScroll() {
     const syncNavOverflow = () =>
       nav.classList.toggle("is-scrollable", nav.scrollWidth > nav.clientWidth + 1);
     syncNavOverflow();
-    window.addEventListener("resize", syncNavOverflow, { passive: true });
+    // نفس تجميع requestAnimationFrame أعلاه (scrollWidth/clientWidth يفرضان تخطيطاً أيضاً)
+    let navOverflowRaf = 0;
+    window.addEventListener(
+      "resize",
+      () => {
+        if (!navOverflowRaf)
+          navOverflowRaf = requestAnimationFrame(() => {
+            navOverflowRaf = 0;
+            syncNavOverflow();
+          });
+      },
+      { passive: true }
+    );
   }
 }
 
@@ -1551,6 +1577,11 @@ function initAboutBadge() {
   let frame = 0;
   let last = 0;
   let drag = null;
+  // هندسة hero (نفس فئة إصلاحات cardPx/sounds.js/dilmo.js/board.js السابقة):
+  // تُحسب مرة واحدة فقط عند بداية السحب، بدل getBoundingClientRect() في كل pointermove
+  let heroRect = null;
+  let heroScale = 1;
+  let badgeTop = 0;
   holder.title = badge.dataset.dragHint || "";
 
   function paint() {
@@ -1587,10 +1618,13 @@ function initAboutBadge() {
   // اتجاه الإصبع من نقطة التعليق (موجب = يمين). offsetTop بلا تكبير، فنضربه بنسبة
   // تكبير الصفحة (zoom على الشاشات العريضة) عشان يطابق إحداثيات المؤشر
   function pointerAngle(e) {
-    const r = hero.getBoundingClientRect();
-    const scale = r.width / hero.offsetWidth || 1;
-    const px = r.left + r.width / 2;
-    const py = r.top + badge.offsetTop * scale;
+    if (!heroRect) {
+      heroRect = hero.getBoundingClientRect();
+      heroScale = heroRect.width / hero.offsetWidth || 1;
+      badgeTop = badge.offsetTop;
+    }
+    const px = heroRect.left + heroRect.width / 2;
+    const py = heroRect.top + badgeTop * heroScale;
     return Math.atan2(e.clientX - px, Math.max(1, e.clientY - py));
   }
 
@@ -1628,6 +1662,7 @@ function initAboutBadge() {
       setTimeout(() => (justDragged = false), 0);
     }
     drag = null;
+    heroRect = null;
     kick();
   };
   let justDragged = false;
@@ -1640,6 +1675,7 @@ function initAboutBadge() {
   theta = 0.42;
   paint();
   kick();
+  window.addEventListener("resize", () => (heroRect = null), { passive: true });
   // التمرير يهزّها خفيفاً (القصور الذاتي: الصفحة تتحرك والبطاقة تتأخر)
   let lastY = window.scrollY;
   window.addEventListener(

@@ -2791,11 +2791,17 @@ function initBeepMelodyExperiment() {
 
   /* ===== التبويبات: اعزف / ألّف / تعلّم ===== */
   const tabs = document.querySelectorAll(".sounds-tab");
+  // تابإندكس متجوّل (roving tabindex): يطابق نمط ARIA tablist القياسي — تبويب واحد فقط
+  // بترتيب Tab (الفعّال)، والباقي يُصلان بالأسهم بدل Tab (أُضيف أدناه)
+  tabs.forEach(
+    (tab) => (tab.tabIndex = tab.classList.contains("active") ? 0 : -1),
+  );
   function showPane(id) {
     tabs.forEach((tab) => {
       const on = tab.dataset.pane === id;
       tab.classList.toggle("active", on);
       tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
       document.getElementById(tab.dataset.pane).hidden = !on;
     });
     // لوحة البيانو (الآلة والأسماء والأوكتاف والدواسة وMIDI والمفاتيح) والإعدادات تنتقل لتبويب
@@ -2828,6 +2834,26 @@ function initBeepMelodyExperiment() {
       playClickSound();
     })
   );
+  // تنقّل لوحة التبويبات بالأسهم (نمط ARIA tablist القياسي، تفعيل تلقائي عند التحريك):
+  // يمين/يسار ينقل التركيز للتبويب التالي/السابق ويفعّله، معكوسان بالعربي RTL ليطابقا
+  // الاتجاه البصري (نفس قاعدة isRtl المستخدمة بـmain.js)؛ Home/End للأول والأخير.
+  document.querySelector(".sounds-tabs")?.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const list = [...tabs];
+    const i = list.indexOf(document.activeElement);
+    if (i === -1) return;
+    e.preventDefault();
+    const rtl = window.SITE_LANG !== "en";
+    let next;
+    if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = list.length - 1;
+    else {
+      const step = (e.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1);
+      next = (i + step + list.length) % list.length;
+    }
+    list[next].focus();
+    list[next].click();
+  });
   // رابط مقطوعة مشارَك (?seed=) يفتح على "ألّف" مباشرة
   if (new URLSearchParams(location.search).has("seed")) showPane("paneCompose");
   // داخل تطبيق هكوله (?app=1): التطبيق عنده شريطه الخاص، فنخفي هيدر الموقع وفوتره
@@ -4266,8 +4292,8 @@ function initBeepMelodyExperiment() {
     board.setPointerCapture(e.pointerId);
     const z = zoomOf();
     const r0 = board.getBoundingClientRect();
-    const gx = (ev) => (ev.clientX - board.getBoundingClientRect().left) / z;
-    const gy = (ev) => (ev.clientY - board.getBoundingClientRect().top) / z;
+    const gx = (ev) => (ev.clientX - r0.left) / z; // r0 مجمَّد لنفس الإيماءة كاملة: اللوحة لا تتحرك أثناء السحب (لا تمرير أفقي بالخط الزمني)، فقراءة getBoundingClientRect() من جديد بكل pointermove كانت قسرية بلا فائدة
+    const gy = (ev) => (ev.clientY - r0.top) / z;
     const sx = gx(e);
     const sy = gy(e);
     const keep = additive ? picked() : [];

@@ -11,6 +11,8 @@ eleventyComputed:
   description: "A guide to {{ shopType.label_en | safe }} car shops in Bahrain, filterable by area."
   navActive: "car-shops"
   section: "car-shops"
+  sectionSlug: "car-shops"
+  sectionTitle: "Car Shops"
   typeFilter: "{{ shopType.label | safe }}"
   langSwitchUrl: "/car-shops/{{ shopType.slug }}.html"
 ---
@@ -18,11 +20,11 @@ eleventyComputed:
    متاح هنا — لازم كل قالب يحتاج t يعرّفه بنفسه #}
 {% set t = i18n[lang or "ar"] %}
 {% import "item-card.njk" as cards %}
-<div class="breadcrumb">
+<nav class="breadcrumb" aria-label="Breadcrumb">
   <a href="{{ '/en/index.html' | url }}">{{ t.nav_home }}</a> /
   <a href="{{ '/en/car-shops.html' | url }}">Car Shops</a> /
   {{ shopType.label_en }}
-</div>
+</nav>
 <section class="page-header">
   <h1>{{ shopType.icon }} {{ shopType.label_en }}</h1>
   <p class="type-tip">💡 {{ shopType.tip_en }}</p>

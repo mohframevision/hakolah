@@ -19,7 +19,7 @@ eleventyComputed:
    متاح هنا — لازم كل قالب يحتاج t يعرّفه بنفسه #}
 {% set t = i18n[lang or "ar"] %}
 {% import "item-card.njk" as cards %}
-<div class="breadcrumb"><a href="{{ '/en/index.html' | url }}">{{ t.nav_home }}</a> / {{ sectionEntry.title_en }}</div>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ '/en/index.html' | url }}">{{ t.nav_home }}</a> / {{ sectionEntry.title_en }}</nav>
 <section class="page-header">
   <h1>{{ sectionEntry.icon }} {{ sectionEntry.title_en }}</h1>
   <p>{{ sectionEntry.description_en }}</p>

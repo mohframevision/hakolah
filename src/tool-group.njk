@@ -10,17 +10,19 @@ eleventyComputed:
   description: "{{ group.intro | safe }}"
   navActive: "links-tools"
   section: "links-tools"
+  sectionSlug: "links-tools"
+  sectionTitle: "روابط وأدوات"
   typeFilter: "{{ group.label | safe }}"
   langSwitchUrl: "/en/links-tools/{{ group.slug }}.html"
 ---
 {# نفس نمط car-shop-type.njk: صفحة لكل مجموعة، main.js يفلتر بالتاج (typeFilter) #}
 {% set t = i18n[lang or "ar"] %}
 {% import "item-card.njk" as cards %}
-<div class="breadcrumb">
+<nav class="breadcrumb" aria-label="مسار التنقل">
   <a href="{{ '/index.html' | url }}">{{ t.nav_home }}</a> /
   <a href="{{ '/links-tools.html' | url }}">روابط وأدوات</a> /
   {{ group.label }}
-</div>
+</nav>
 <section class="page-header">
   <h1><span aria-hidden="true">{{ group.icon }}</span> {{ group.title }}</h1>
   <p>{{ group.intro }}</p>

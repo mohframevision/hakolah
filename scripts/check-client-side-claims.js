@@ -21,6 +21,8 @@ const CLIENT_SIDE_TOOLS = [
   { name: "محوّل الملفات (صور/صوت/فيديو)", file: "src/js/converter.js" },
   { name: "حاسبة المصروفات", file: "src/js/expense.js" },
   { name: "اختبار سرعة الكتابة بالعربي", file: "src/js/typing.js" },
+  { name: "محوّل العملات (كم بالدينار؟)", file: "src/js/fx.js" },
+  { name: "لوح الأفكار", file: "src/js/board.js" },
 ];
 
 const FORBIDDEN = [
@@ -37,6 +39,17 @@ function lineOf(content, index) {
   return content.slice(0, index).split("\n").length;
 }
 
+// يشيل تعليقات JS (سطرية // وكتلية /* */) قبل الفحص فقط — لتفادي نتيجة
+// كاذبة من سطر تعليق يشرح الكود بكلمة مثل "fetch" بلا أي استدعاء فعلي
+// (مثال حقيقي: src/js/board.js سطر 561، تعليق يشرح أن fetch(data:) محظور
+// بـCSP، لا استدعاء). فحص تقريبي سطري (regex)، ليس تحليلاً نحوياً كاملاً —
+// كافٍ لهذا الاستخدام (ملفات مصدر عادية، لا نصوص مصغَّرة).
+function stripComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:])\/\/.*$/gm, (m, pre) => pre);
+}
+
 let anyIssue = false;
 
 for (const tool of CLIENT_SIDE_TOOLS) {
@@ -46,12 +59,13 @@ for (const tool of CLIENT_SIDE_TOOLS) {
     anyIssue = true;
     continue;
   }
-  const content = fs.readFileSync(full, "utf8");
+  const rawContent = fs.readFileSync(full, "utf8");
+  const content = stripComments(rawContent);
   const hits = [];
   for (const pattern of FORBIDDEN) {
     let m;
     while ((m = pattern.re.exec(content))) {
-      hits.push(`${pattern.label} (سطر ${lineOf(content, m.index)})`);
+      hits.push(`${pattern.label} (سطر ${lineOf(rawContent, m.index)})`);
     }
   }
   if (hits.length) {

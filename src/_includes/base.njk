@@ -116,8 +116,16 @@
         "url": {{ (site.origin + ('/index.html' | url)) | json | safe }},
         "logo": {{ (site.origin + ('/assets/android-chrome-512x512.png' | url)) | json | safe }}
       }{% if navActive and navActive != "home" %},
-      {# مسار الصفحة — قوقل يعرضه بنتائج البحث بدل الرابط الخام،
-         فيصير أوضح وأسهل للنقر (الرئيسية > مطاعم البحرين) #}
+      {# مسار الصفحة — قوقل يعرضه بنتائج البحث بدل الرابط الخام، فيصير أوضح
+         وأسهل للنقر (الرئيسية > مطاعم البحرين). لو الصفحة تحت قسم وسيط
+         (مثل مقال تحت "مقالات وأدلة"، أو مجموعة تحت "روابط وأدوات") يُضاف
+         عنصر وسط يطابق ما يراه الزائر فعلياً بـ<nav class="breadcrumb">
+         بالصفحة — بدونه كان القياس البنيوي يتجاوز القسم الوسيط ويخالف
+         المسار المرئي (اكتُشف 2026-11-21، زاوية SEO، بعد إضافة معلَم
+         التنقّل aria للعنصر المرئي 2026-11-20) #}
+      {% set crumbSectionRelUrl = (("/en/" + sectionSlug + ".html") if lang == "en" else ("/" + sectionSlug + ".html")) if sectionSlug else null %}
+      {% set crumbSectionUrl = (site.origin + (crumbSectionRelUrl | url)) if crumbSectionRelUrl else null %}
+      {% set hasCrumbParent = sectionSlug and sectionTitle and crumbSectionUrl and crumbSectionUrl != pageUrl %}
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
@@ -126,10 +134,16 @@
             "position": 1,
             "name": {{ t.nav_home | json | safe }},
             "item": {{ (site.origin + (('/en/index.html' if lang == 'en' else '/index.html') | url)) | json | safe }}
-          },
+          }{% if hasCrumbParent %},
           {
             "@type": "ListItem",
             "position": 2,
+            "name": {{ sectionTitle | json | safe }},
+            "item": {{ crumbSectionUrl | json | safe }}
+          }{% endif %},
+          {
+            "@type": "ListItem",
+            "position": {{ 3 if hasCrumbParent else 2 }},
             "name": {{ (title | replace(" | هكوله", "") | replace(" | Hakolah", "")) | json | safe }},
             "item": {{ pageUrl | json | safe }}
           }

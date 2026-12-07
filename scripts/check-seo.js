@@ -4,8 +4,14 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE = process.argv[2] || "_site";
-// المسار الأساسي كما بـ.eleventy.js (pathPrefix) — تحتاج لتبقى مطابقة لو تغيّر هناك
-const BASE_PREFIX = "/hakolah";
+// المسار الأساسي كما بـ.eleventy.js (pathPrefix) — تحتاج لتبقى مطابقة لو تغيّر هناك.
+// كان "/hakolah" وقت كتابة هذا الفحص (استضافة GitHub Pages الفرعية)، لكن الموقع
+// انتقل لدومين خاص (hakolah.com، pathPrefix: "/") بتاريخ 2026-09-29 — قبل إضافة هذا
+// الفحص بـ3 أيام فقط (2026-09-26) ولم يُحدَّث معه. النتيجة: فحص "روابط داخلية مكسورة"
+// كان صفرياً دائماً منذ حينها لأن كل href يبدأ بـ"/" لا "/hakolah" فيُتجاهَل بالكامل —
+// لم يفحص رابطاً واحداً فعلياً لنحو 7 أسابيع، لا أنه لم يجد شيئاً. صُحِّح 2026-11-17
+// (زاوية SEO) — ليطابق pathPrefix الفعلي الحالي.
+const BASE_PREFIX = "";
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -174,3 +180,130 @@ for (const i of brokenHreflang.slice(0, 30)) console.log(`  ${i}`);
 
 console.log(`\n== صفحات قابلة للفهرسة بلا أي وسم hreflang: ${missingHreflang.length} ==`);
 for (const i of missingHreflang.slice(0, 30)) console.log(`  ${i}`);
+
+// فحص تبادلية واكتمال hreflang (كل صفحة تتضمّن: نفسها + مقابلها بالغة الأخرى + x-default) —
+// دائم، يُشغَّل بكل تشغيل يدور فيه التناوب على زاوية SEO. قبل هذا كان الفحص على عيّنة يدوية
+// فقط (index.html/en/index.html، 2026-11-14) — هذا يعمّمه برمجياً على كل صفحة قابلة للفهرسة،
+// ويكشف خطأ حقيقي محتمل: صفحة A تشير إلى B (hreflang) لكن B لا تشير رجوعاً إلى A (بيانات
+// langSwitchUrl غير متطابقة بالطرفين، لا يكشفه فحص "الرابط موجود" وحده). يُضاف 2026-11-17.
+function urlsEqual(a, b) {
+  const norm = (u) => u.replace(/\/+$/, "").toLowerCase();
+  return norm(a) === norm(b);
+}
+
+function pageUrlFromFsPath(fsPath) {
+  let rel = path.relative(SITE, fsPath).split(path.sep).join("/");
+  if (rel === "index.html") rel = "";
+  else if (rel.endsWith("/index.html")) rel = rel.slice(0, -"index.html".length);
+  // صفحة بامتداد صريح (مثل foo.html) تبقى كما هي — لا تحويل مطلوب
+  return `https://hakolah.com${BASE_PREFIX}/${rel}`.replace(/([^:])\/{2,}/g, "$1/");
+}
+
+const reciprocityIssues = [];
+for (const f of files) {
+  const html = fs.readFileSync(f, "utf8");
+  const rel = path.relative(SITE, f);
+  const noindex = /<meta name="robots" content="noindex/.test(html);
+  if (noindex) continue;
+  const tags = [...html.matchAll(hreflangTagRe)];
+  if (tags.length === 0) continue; // مُسجَّل مسبقاً أعلاه بـmissingHreflang
+
+  const ownUrl = pageUrlFromFsPath(f);
+  const hasXDefault = tags.some((m) => m[1] === "x-default");
+  if (!hasXDefault) reciprocityIssues.push(`${rel}: بلا hreflang="x-default"`);
+
+  const nonDefaultTags = tags.filter((m) => m[1] !== "x-default");
+  const selfTag = nonDefaultTags.find((m) => urlsEqual(m[2], ownUrl));
+  if (!selfTag) {
+    reciprocityIssues.push(`${rel}: hreflang لا يتضمّن رابطاً للصفحة نفسها (${ownUrl})`);
+  }
+
+  for (const m of nonDefaultTags) {
+    const [, hreflang, href] = m;
+    if (urlsEqual(href, ownUrl)) continue; // هذا هو self tag، فُحص أعلاه
+    const targetFsPath = urlToFsPath(href);
+    if (!targetFsPath || !fs.existsSync(targetFsPath)) continue; // مُسجَّل مسبقاً بـbrokenHreflang
+    const targetHtml = fs.readFileSync(targetFsPath, "utf8");
+    const targetTags = [...targetHtml.matchAll(hreflangTagRe)];
+    const pointsBack = targetTags.some((tm) => tm[1] !== "x-default" && urlsEqual(tm[2], ownUrl));
+    if (!pointsBack) {
+      reciprocityIssues.push(
+        `${rel}: يشير إلى ${href} (hreflang="${hreflang}") لكنها لا تشير رجوعاً لهذه الصفحة`,
+      );
+    }
+  }
+}
+
+console.log(
+  `\n== مشاكل تبادلية/اكتمال hreflang (reciprocal/self/x-default): ${reciprocityIssues.length} ==`,
+);
+for (const i of reciprocityIssues.slice(0, 40)) console.log(`  ${i}`);
+
+// فحص تطابق canonical الذاتي، اكتمال Open Graph/Twitter Card، وتطابق lang/dir مع مسار
+// الصفحة — دائم، يُشغَّل بكل تشغيل يدور فيه التناوب على زاوية SEO. الثلاثة كانت فحوصاً
+// مؤقتة فقط (سكربت تحقّق غير دائم، تشغيل 2026-11-24 الصباحي) أعطت صفر مشكلة حينها على
+// 170 صفحة — تحوّلت هنا لفحص دائم بدل إعادة الحساب يدوياً كل مرة يدور فيها التناوب على
+// زاوية SEO (سياسة الملف #6 بسجل المشاكل). يُضاف 2026-11-27 (زاوية SEO).
+const canonicalSelfIssues = [];
+const ogTwitterIssues = [];
+const langDirIssues = [];
+const OG_TWITTER_REQUIRED = [
+  [/<meta property="og:title" content="[^"]*"/, "og:title"],
+  [/<meta property="og:description" content="[^"]*"/, "og:description"],
+  [/<meta property="og:type" content="[^"]*"/, "og:type"],
+  [/<meta name="twitter:card" content="[^"]*"/, "twitter:card"],
+];
+
+for (const f of files) {
+  const html = fs.readFileSync(f, "utf8");
+  const rel = path.relative(SITE, f);
+  const noindex = /<meta name="robots" content="noindex/.test(html);
+  if (noindex) continue; // نفس استثناء بقية فحوصات SEO أعلاه — noindex ليست فرصة ظهور حقيقية
+
+  // (1) تطابق canonical الذاتي — يكشف صفحة تعلن كانونيكال خاطئاً يشير لصفحة أخرى بالخطأ،
+  // عطل مختلف عن "بلا canonical" المفحوص أصلاً بالحلقة الأولى أعلى الملف.
+  const canonicalMatch = html.match(/<link rel="canonical" href="([^"]*)"/);
+  if (canonicalMatch) {
+    const ownUrl = pageUrlFromFsPath(f);
+    if (!urlsEqual(canonicalMatch[1], ownUrl)) {
+      canonicalSelfIssues.push(
+        `${rel}: canonical="${canonicalMatch[1]}" لا يطابق رابط الصفحة نفسها (${ownUrl})`,
+      );
+    }
+  }
+
+  // (2) اكتمال Open Graph / Twitter Card — check-seo.js الحالي يفحص فقط إطلاقية og:image،
+  // لا وجود بقية الوسوم.
+  const missing = OG_TWITTER_REQUIRED.filter(([re]) => !re.test(html)).map(([, name]) => name);
+  if (missing.length) ogTwitterIssues.push(`${rel}: ناقص ${missing.join(", ")}`);
+
+  // (3) تطابق lang/dir بوسم <html> مع مسار الصفحة (en/ → lang="en" dir="ltr"،
+  // غيرها → lang="ar" dir="rtl").
+  const relFwd = rel.split(path.sep).join("/");
+  const isEnglish = relFwd === "en" || relFwd.startsWith("en/");
+  const expectedLang = isEnglish ? "en" : "ar";
+  const expectedDir = isEnglish ? "ltr" : "rtl";
+  const htmlTagMatch = html.match(/<html([^>]*)>/);
+  if (!htmlTagMatch) {
+    langDirIssues.push(`${rel}: بلا وسم <html>`);
+  } else {
+    const tag = htmlTagMatch[1];
+    const langMatch = tag.match(/\blang="([^"]*)"/);
+    const dirMatch = tag.match(/\bdir="([^"]*)"/);
+    if (!langMatch) langDirIssues.push(`${rel}: <html> بلا lang`);
+    else if (langMatch[1] !== expectedLang)
+      langDirIssues.push(`${rel}: lang="${langMatch[1]}" متوقَّع "${expectedLang}"`);
+    if (!dirMatch) langDirIssues.push(`${rel}: <html> بلا dir`);
+    else if (dirMatch[1] !== expectedDir)
+      langDirIssues.push(`${rel}: dir="${dirMatch[1]}" متوقَّع "${expectedDir}"`);
+  }
+}
+
+console.log(`\n== عدم تطابق canonical مع رابط الصفحة نفسها: ${canonicalSelfIssues.length} ==`);
+for (const i of canonicalSelfIssues.slice(0, 30)) console.log(`  ${i}`);
+
+console.log(`\n== نقص وسوم Open Graph/Twitter Card: ${ogTwitterIssues.length} ==`);
+for (const i of ogTwitterIssues.slice(0, 30)) console.log(`  ${i}`);
+
+console.log(`\n== عدم تطابق lang/dir مع مسار الصفحة (صفحات قابلة للفهرسة فقط): ${langDirIssues.length} ==`);
+for (const i of langDirIssues.slice(0, 30)) console.log(`  ${i}`);
