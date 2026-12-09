@@ -27,7 +27,7 @@ const PRECACHE = [
   OFFLINE_EN,
   // نفس روابط base.njk حرفياً (مع ?v=النسخة): هكذا تتطابق بالكاش بلا تجاهل للمعاملات
   BASE + "css/style.css?v=" + VERSION,
-  // الثلاثة مطلوبة لعرض أي صفحة؛ data.js لصفحات الأقسام وبوزون فقط فيُخزَّن عند تصفّحها
+  // الثلاثة مطلوبة لعرض أي صفحة؛ data.js لصفحات الأقسام فقط فيُخزَّن عند تصفّحها
   BASE + "js/theme-init.js",
   BASE + "js/bootstrap.js?v=" + VERSION,
   BASE + "js/main.js?v=" + VERSION,

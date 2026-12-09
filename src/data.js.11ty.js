@@ -6,7 +6,7 @@ exports.data = {
 const { buildSiteData, PRICE_TAGS, splitMenus } = require("../eleventy-app-data.js");
 const { toriluUrl } = require("../torilu.js");
 
-// أقسام الأماكن انتقلت إلى توريلو: بياناتها في js/places.js (places.js.11ty.js) لبحث بوزون وحده،
+// أقسام الأماكن انتقلت إلى توريلو: بياناتها في js/places.js (places.js.11ty.js) لسكربتات الفحص وحدها،
 // وهذا الملف لصفحات الأقسام الحيّة. splitMenus قبل الفصل كي تبقى أرقام menuRef كما في menus.js
 function siteDataParts(data) {
   const out = buildSiteData(data);
