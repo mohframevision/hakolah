@@ -45,6 +45,7 @@
   <script src="{{ '/js/theme-init.js' | url }}"></script>
   {% set metaDescription = description or desc %}
   {% set pageUrl = site.origin + (page.url | url) %}
+  {% set homeCanonicalUrl = site.origin + (('/en/' if lang == 'en' else '/') | url) %}
   {% set ogType = "article" if sectionSlug else "website" %}
   {% set ogImageUrl = site.origin + image if image else site.origin + ('/assets/og-image.png' | url) %}
   <title>{{ title }}</title>
@@ -107,13 +108,13 @@
       {
         "@type": "WebSite",
         "name": {{ site.name | json | safe }},
-        "url": {{ (site.origin + ('/index.html' | url)) | json | safe }},
+        "url": {{ homeCanonicalUrl | json | safe }},
         "inLanguage": "{{ lang }}"
       },
       {
         "@type": "Organization",
         "name": {{ site.name | json | safe }},
-        "url": {{ (site.origin + ('/index.html' | url)) | json | safe }},
+        "url": {{ homeCanonicalUrl | json | safe }},
         "logo": {{ (site.origin + ('/assets/android-chrome-512x512.png' | url)) | json | safe }}
       }{% if navActive and navActive != "home" %},
       {# مسار الصفحة — قوقل يعرضه بنتائج البحث بدل الرابط الخام، فيصير أوضح
@@ -186,7 +187,7 @@
     </div>
   </header>
 
-  <main class="container" id="main-content">
+  <main class="container" id="main-content" tabindex="-1">
     {{ content | safe }}
     {% if section %}{{ iconSprite() }}{% endif %}
   </main>

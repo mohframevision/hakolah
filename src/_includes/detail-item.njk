@@ -4,6 +4,7 @@ layout: base.njk
 {% set lang = lang or "ar" %}
 {% set t = i18n[lang] %}
 {% set homeUrl = ('/en/index.html' if lang == 'en' else '/index.html') %}
+{% set homeCanonicalUrl = site.origin + (('/en/' if lang == 'en' else '/') | url) %}
 {% set sectionUrl = (('/en/' if lang == 'en' else '/') + sectionSlug + '.html') %}
 <nav class="breadcrumb" aria-label="مسار التنقل"><a href="{{ homeUrl | url }}">{{ t.nav_home }}</a> / <a href="{{ sectionUrl | url }}">{{ sectionTitle }}</a> / {{ title }}</nav>
 {% if image %}<img class="detail-hero-photo" src="{{ image }}" alt="{{ title }}"{% if imageWidth and imageHeight %} width="{{ imageWidth }}" height="{{ imageHeight }}"{% endif %} />{% if imageCredit %}<p class="photo-credit" dir="ltr">📷 {% if imageCreditUrl %}<a href="{{ imageCreditUrl }}" target="_blank" rel="noopener">{{ imageCredit }}</a>{% else %}{{ imageCredit }}{% endif %}{% if imageLicense %} · <a href="https://creativecommons.org/licenses/by/4.0/{{ 'deed.ar' if lang != 'en' else '' }}" target="_blank" rel="noopener license">{{ imageLicense }}</a>{% endif %}</p>{% endif %}{% endif %}
@@ -63,12 +64,12 @@ layout: base.njk
   "author": {
     "@type": "Organization",
     "name": {{ site.name | json | safe }},
-    "url": {{ (site.origin + ('/index.html' | url)) | json | safe }}
+    "url": {{ homeCanonicalUrl | json | safe }}
   },
   "publisher": {
     "@type": "Organization",
     "name": {{ site.name | json | safe }},
-    "url": {{ (site.origin + ('/index.html' | url)) | json | safe }},
+    "url": {{ homeCanonicalUrl | json | safe }},
     "logo": {
       "@type": "ImageObject",
       "url": {{ (site.origin + ('/assets/android-chrome-512x512.png' | url)) | json | safe }}
@@ -77,7 +78,7 @@ layout: base.njk
   "isPartOf": {
     "@type": "WebSite",
     "name": {{ site.name | json | safe }},
-    "url": {{ (site.origin + ('/index.html' | url)) | json | safe }}
+    "url": {{ homeCanonicalUrl | json | safe }}
   }
 }
 </script>
