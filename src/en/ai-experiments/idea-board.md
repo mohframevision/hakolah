@@ -37,7 +37,7 @@ noThirdParty: true
     <input type="text" inputmode="url" dir="ltr" placeholder="https://" aria-label="Link" autocomplete="off" />
     <button type="submit" class="bd-btn bd-primary">Add</button>
   </form>
-  <nav class="bd-crumbs" aria-label="Where you are"></nav>
+  <nav class="bd-crumbs" aria-label="Where you are" aria-live="polite" aria-atomic="true"></nav>
   <div class="bd-stage" tabindex="0" aria-label="Board">
     <div class="bd-world" dir="ltr">
       <svg class="bd-arrows" aria-hidden="true"><defs><marker id="bd-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" /></marker></defs></svg>

@@ -39,8 +39,8 @@ noThirdParty: true
     <div class="calc-field">
       <span class="calc-field-label">نوع الاستخدام</span>
       <div class="instrument-picker">
-        <button type="button" class="filter-chip calc-mode active" data-mode="personal">👤 شخصي</button>
-        <button type="button" class="filter-chip calc-mode" data-mode="business">🏢 تجاري</button>
+        <button type="button" class="filter-chip calc-mode active" data-mode="personal" aria-pressed="true">👤 شخصي</button>
+        <button type="button" class="filter-chip calc-mode" data-mode="business" aria-pressed="false">🏢 تجاري</button>
       </div>
     </div>
   </div>
@@ -51,8 +51,8 @@ noThirdParty: true
 <form class="calc-form" id="calcForm">
   <div class="calc-type-row">
     <div class="instrument-picker">
-      <button type="button" class="filter-chip calc-type" data-type="income">💰 دخل</button>
-      <button type="button" class="filter-chip calc-type active" data-type="expense">💸 مصروف</button>
+      <button type="button" class="filter-chip calc-type" data-type="income" aria-pressed="false">💰 دخل</button>
+      <button type="button" class="filter-chip calc-type active" data-type="expense" aria-pressed="true">💸 مصروف</button>
     </div>
     <div class="calc-field">
       <label class="calc-field-label" for="calcDate">التاريخ</label>

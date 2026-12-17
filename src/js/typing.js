@@ -188,12 +188,18 @@ function initTypingTest() {
       } catch {
         // بلا حفظ التفضيل — الاختبار يشتغل عادي
       }
-      document.querySelectorAll(".type-level").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".type-level").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
       renderBest();
       reset();
     });
   });
-  document.querySelectorAll(".type-level").forEach((b) => b.classList.toggle("active", b.dataset.level === level));
+  document.querySelectorAll(".type-level").forEach((b) => {
+    b.classList.toggle("active", b.dataset.level === level);
+    b.setAttribute("aria-pressed", String(b.dataset.level === level));
+  });
 
   if (restartBtn) restartBtn.addEventListener("click", reset);
   renderBest();

@@ -83,7 +83,10 @@ function initFileConverter() {
     button.addEventListener("click", () => {
       const group = button.closest(".instrument-picker");
       chosen[group.dataset.kind] = button.dataset.format;
-      group.querySelectorAll(".conv-format").forEach((b) => b.classList.toggle("active", b === button));
+      group.querySelectorAll(".conv-format").forEach((b) => {
+        b.classList.toggle("active", b === button);
+        b.setAttribute("aria-pressed", String(b === button));
+      });
       // PNG وBMP بلا فقد (بلا جودة قابلة للضبط)، وWAV بلا معدّل بت — نخفي
       // الخيار بدل ما نعرضه معطّلاً
       if (group.dataset.kind === "image" && qualityRow)
@@ -95,7 +98,10 @@ function initFileConverter() {
 
   function selectKind(next) {
     kind = next;
-    kindButtons.forEach((b) => b.classList.toggle("active", b.dataset.kind === kind));
+    kindButtons.forEach((b) => {
+      b.classList.toggle("active", b.dataset.kind === kind);
+      b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
+    });
     Object.entries(panels).forEach(([name, panel]) => {
       if (panel) panel.hidden = name !== kind;
     });

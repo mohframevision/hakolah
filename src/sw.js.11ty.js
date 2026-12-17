@@ -89,7 +89,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // خارج نطاقنا (خطوط جوجل، خادم الإعجابات، الإعلانات): بلا تدخّل
+  // خارج نطاقنا (نموذج التواصل عبر Web3Forms، مقاطع يوتيوب نوكوكي): بلا تدخّل
   if (url.origin !== self.location.origin) return;
   // ملف فحص التحديث لازم يبقى طازجاً دائماً وإلا ما عرفنا إن فيه نسخة جديدة
   if (url.pathname.endsWith("/version.json")) return;

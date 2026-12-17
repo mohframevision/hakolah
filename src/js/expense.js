@@ -207,7 +207,9 @@ function initExpenseCalculator() {
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "calc-cat-tile";
-      if (cat === selectedCategory) tile.classList.add("active");
+      const isActive = cat === selectedCategory;
+      if (isActive) tile.classList.add("active");
+      tile.setAttribute("aria-pressed", String(isActive));
       const icon = document.createElement("span");
       icon.className = "calc-cat-tile-icon";
       icon.textContent = categoryIcon(cat);
@@ -284,7 +286,9 @@ function initExpenseCalculator() {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "filter-chip calc-class";
-      if (option.value === selectedClass) chip.classList.add("active");
+      const isActive = option.value === selectedClass;
+      if (isActive) chip.classList.add("active");
+      chip.setAttribute("aria-pressed", String(isActive));
       chip.textContent = option.label;
       chip.addEventListener("click", () => {
         selectedClass = selectedClass === option.value ? "" : option.value;
@@ -304,7 +308,10 @@ function initExpenseCalculator() {
   typeButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       type = btn.dataset.type;
-      typeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      typeButtons.forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
       applyTypeColor();
       renderClassChips();
     });
@@ -314,14 +321,21 @@ function initExpenseCalculator() {
     btn.addEventListener("click", () => {
       settings.mode = btn.dataset.mode;
       saveSettings();
-      modeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      modeButtons.forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
       // تصنيف النمط السابق ما له معنى بالنمط الجديد
       selectedClass = "";
       renderClassChips();
       render();
     });
   });
-  modeButtons.forEach((b) => b.classList.toggle("active", b.dataset.mode === settings.mode));
+  modeButtons.forEach((b) => {
+    const on = b.dataset.mode === settings.mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
 
   if (openingInput) {
     openingInput.value = settings.opening ? String(settings.opening) : "";

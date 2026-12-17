@@ -37,8 +37,8 @@ noThirdParty: true
     <div class="calc-field">
       <span class="calc-field-label">Mode</span>
       <div class="instrument-picker">
-        <button type="button" class="filter-chip calc-mode active" data-mode="personal">👤 Personal</button>
-        <button type="button" class="filter-chip calc-mode" data-mode="business">🏢 Business</button>
+        <button type="button" class="filter-chip calc-mode active" data-mode="personal" aria-pressed="true">👤 Personal</button>
+        <button type="button" class="filter-chip calc-mode" data-mode="business" aria-pressed="false">🏢 Business</button>
       </div>
     </div>
   </div>
@@ -49,8 +49,8 @@ noThirdParty: true
 <form class="calc-form" id="calcForm">
   <div class="calc-type-row">
     <div class="instrument-picker">
-      <button type="button" class="filter-chip calc-type" data-type="income">💰 Income</button>
-      <button type="button" class="filter-chip calc-type active" data-type="expense">💸 Expense</button>
+      <button type="button" class="filter-chip calc-type" data-type="income" aria-pressed="false">💰 Income</button>
+      <button type="button" class="filter-chip calc-type active" data-type="expense" aria-pressed="true">💸 Expense</button>
     </div>
     <div class="calc-field">
       <label class="calc-field-label" for="calcDate">Date</label>

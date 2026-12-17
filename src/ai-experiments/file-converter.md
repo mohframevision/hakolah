@@ -24,9 +24,9 @@ noThirdParty: true
 </details>
 
 <div class="instrument-picker conv-kinds">
-  <button type="button" class="filter-chip conv-kind active" data-kind="image">🖼️ صور</button>
-  <button type="button" class="filter-chip conv-kind" data-kind="audio">🎵 صوت</button>
-  <button type="button" class="filter-chip conv-kind" data-kind="video">🎬 فيديو</button>
+  <button type="button" class="filter-chip conv-kind active" aria-pressed="true" data-kind="image">🖼️ صور</button>
+  <button type="button" class="filter-chip conv-kind" aria-pressed="false" data-kind="audio">🎵 صوت</button>
+  <button type="button" class="filter-chip conv-kind" aria-pressed="false" data-kind="video">🎬 فيديو</button>
 </div>
 
 <details class="calc-intro conv-formats">
@@ -63,10 +63,10 @@ noThirdParty: true
   <div class="conv-option">
     <span class="conv-option-label">الصيغة</span>
     <div class="instrument-picker" data-kind="image">
-      <button type="button" class="filter-chip conv-format active" data-format="image/webp">WebP</button>
-      <button type="button" class="filter-chip conv-format" data-format="image/jpeg">JPG</button>
-      <button type="button" class="filter-chip conv-format" data-format="image/png">PNG</button>
-      <button type="button" class="filter-chip conv-format" data-format="image/bmp">BMP</button>
+      <button type="button" class="filter-chip conv-format active" aria-pressed="true" data-format="image/webp">WebP</button>
+      <button type="button" class="filter-chip conv-format" aria-pressed="false" data-format="image/jpeg">JPG</button>
+      <button type="button" class="filter-chip conv-format" aria-pressed="false" data-format="image/png">PNG</button>
+      <button type="button" class="filter-chip conv-format" aria-pressed="false" data-format="image/bmp">BMP</button>
     </div>
   </div>
 
@@ -85,8 +85,8 @@ noThirdParty: true
   <div class="conv-option">
     <span class="conv-option-label">الصيغة</span>
     <div class="instrument-picker" data-kind="audio">
-      <button type="button" class="filter-chip conv-format active" data-format="audio/mpeg">MP3</button>
-      <button type="button" class="filter-chip conv-format" data-format="audio/wav">WAV</button>
+      <button type="button" class="filter-chip conv-format active" aria-pressed="true" data-format="audio/mpeg">MP3</button>
+      <button type="button" class="filter-chip conv-format" aria-pressed="false" data-format="audio/wav">WAV</button>
     </div>
   </div>
 
@@ -106,9 +106,9 @@ noThirdParty: true
   <div class="conv-option">
     <span class="conv-option-label">الصيغة</span>
     <div class="instrument-picker" data-kind="video">
-      <button type="button" class="filter-chip conv-format active" data-format="">الأنسب لمتصفحك</button>
-      <button type="button" class="filter-chip conv-format" data-format="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4</button>
-      <button type="button" class="filter-chip conv-format" data-format="video/webm;codecs=vp9,opus">WebM</button>
+      <button type="button" class="filter-chip conv-format active" aria-pressed="true" data-format="">الأنسب لمتصفحك</button>
+      <button type="button" class="filter-chip conv-format" aria-pressed="false" data-format="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4</button>
+      <button type="button" class="filter-chip conv-format" aria-pressed="false" data-format="video/webm;codecs=vp9,opus">WebM</button>
     </div>
   </div>
 

@@ -22,10 +22,10 @@ noThirdParty: true
 </details>
 
 <div class="instrument-picker type-levels">
-  <button type="button" class="filter-chip type-level" data-level="beginner">🌱 مبتدئ</button>
-  <button type="button" class="filter-chip type-level" data-level="easy">🙂 سهل</button>
-  <button type="button" class="filter-chip type-level active" data-level="medium">⚡ متوسط</button>
-  <button type="button" class="filter-chip type-level" data-level="hard">🔥 صعب</button>
+  <button type="button" class="filter-chip type-level" aria-pressed="false" data-level="beginner">🌱 مبتدئ</button>
+  <button type="button" class="filter-chip type-level" aria-pressed="false" data-level="easy">🙂 سهل</button>
+  <button type="button" class="filter-chip type-level active" aria-pressed="true" data-level="medium">⚡ متوسط</button>
+  <button type="button" class="filter-chip type-level" aria-pressed="false" data-level="hard">🔥 صعب</button>
 </div>
 
 <div class="type-stats">
