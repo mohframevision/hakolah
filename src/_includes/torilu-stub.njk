@@ -4,7 +4,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ title }}</title>
-  <meta name="robots" content="noindex" />
+  {# بلا noindex عمداً: يتعارض مع canonical والتحويل، فيحذف قوقل الرابط القديم بدل أن ينقله إلى توريلو #}
   <link rel="canonical" href="{{ toriluTo }}" />
   {# السكربت قبل meta refresh: يحفظ ?الاستعلام و#الجزء (وينقل المفضلة بصفحتها) #}
   <script src="{{ ('/js/torilu-favorites.js' if navActive == 'favorites' else '/js/redirect.js') | url }}" data-to="{{ toriluTo }}"></script>

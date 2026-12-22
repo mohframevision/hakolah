@@ -37,7 +37,7 @@ for (const f of files) {
   const desc = descMatch ? descMatch[1].trim() : null;
   const canonicalMatch = html.match(/<link rel="canonical" href="([^"]*)"/);
   const h1Count = (html.match(/<h1[ >]/g) || []).length;
-  const noindex = /<meta name="robots" content="noindex/.test(html);
+  const noindex = /<meta name="robots" content="noindex|http-equiv="refresh"/.test(html);
 
   if (!title) issues.push(`${rel}: بلا <title>`);
 
@@ -163,7 +163,7 @@ const missingHreflang = [];
 for (const f of files) {
   const html = fs.readFileSync(f, "utf8");
   const rel = path.relative(SITE, f);
-  const noindex = /<meta name="robots" content="noindex/.test(html);
+  const noindex = /<meta name="robots" content="noindex|http-equiv="refresh"/.test(html);
   const tags = [...html.matchAll(hreflangTagRe)];
   if (tags.length === 0 && !noindex) missingHreflang.push(rel);
   for (const m of tags) {
@@ -203,7 +203,7 @@ const reciprocityIssues = [];
 for (const f of files) {
   const html = fs.readFileSync(f, "utf8");
   const rel = path.relative(SITE, f);
-  const noindex = /<meta name="robots" content="noindex/.test(html);
+  const noindex = /<meta name="robots" content="noindex|http-equiv="refresh"/.test(html);
   if (noindex) continue;
   const tags = [...html.matchAll(hreflangTagRe)];
   if (tags.length === 0) continue; // مُسجَّل مسبقاً أعلاه بـmissingHreflang
@@ -257,7 +257,7 @@ const OG_TWITTER_REQUIRED = [
 for (const f of files) {
   const html = fs.readFileSync(f, "utf8");
   const rel = path.relative(SITE, f);
-  const noindex = /<meta name="robots" content="noindex/.test(html);
+  const noindex = /<meta name="robots" content="noindex|http-equiv="refresh"/.test(html);
   if (noindex) continue; // نفس استثناء بقية فحوصات SEO أعلاه — noindex ليست فرصة ظهور حقيقية
 
   // (1) تطابق canonical الذاتي — يكشف صفحة تعلن كانونيكال خاطئاً يشير لصفحة أخرى بالخطأ،
